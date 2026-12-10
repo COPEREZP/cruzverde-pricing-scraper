@@ -1,0 +1,61 @@
+name: Scraper Cruz Verde diario
+
+on:
+  # Todos los días a las 23:30 UTC = 20:30 en Chile (horario de verano, UTC-3).
+  # Cuando Chile vuelve a UTC-4 (abril), cambiar a "30 0 * * *" para mantener las 20:30.
+  schedule:
+    - cron: "30 23 * * *"
+
+  # Botón "Run workflow" para correrlo a mano desde la pestaña Actions
+  workflow_dispatch:
+    inputs:
+      prueba:
+        description: "Prueba corta (3 subcategorías de Medicamentos)"
+        type: boolean
+        default: true
+
+jobs:
+  scraper:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@v4
+
+      - name: Instalar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Instalar librerías
+        run: |
+          pip install -r requirements.txt
+          sudo apt-get update
+          sudo apt-get install -y xvfb
+
+      - name: Correr el scraper
+        env:
+          POSTGRES_USER: ${{ secrets.POSTGRES_USER }}
+          POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
+          POSTGRES_HOST: ${{ secrets.POSTGRES_HOST }}
+          POSTGRES_PORT: ${{ secrets.POSTGRES_PORT }}
+          POSTGRES_DATABASE: ${{ secrets.POSTGRES_DATABASE }}
+          POSTGRES_SSLMODE: require
+          PYTHONIOENCODING: utf-8
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.prueba }}" = "true" ]; then
+            xvfb-run -a python cruzverde_scraper.py --prueba
+          else
+            xvfb-run -a python cruzverde_scraper.py
+          fi
+
+      - name: Guardar el Excel y el log de la corrida
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cruzverde-${{ github.run_number }}
+          path: |
+            salida/
+            logs/
+          retention-days: 90

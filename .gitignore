@@ -1,0 +1,15 @@
+# Credenciales
+.env
+
+# Perfil de Chrome (cookies, comuna elegida)
+chrome_perfil_cruzverde/
+
+# Resultados y logs
+logs/
+*.xlsx
+*.csv
+
+# Python
+__pycache__/
+*.pyc
+.ipynb_checkpoints/

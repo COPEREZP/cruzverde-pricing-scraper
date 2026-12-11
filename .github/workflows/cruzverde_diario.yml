@@ -1,10 +1,11 @@
 name: Scraper Cruz Verde diario
 
 on:
-  # Todos los días a la 01:30 UTC = 22:30 en Chile (horario de verano, UTC-3).
-  # Cuando Chile vuelve a UTC-4 (abril), cambiar a "30 2 * * *" para mantener las 22:30.
+  # Todos los días a las 03:07 UTC = 00:07 en Chile (horario de verano, UTC-3).
+  # Se usa el minuto 07 y no el 00 porque GitHub se congestiona al inicio de cada hora.
+  # Cuando Chile vuelve a UTC-4 (abril), cambiar a "7 4 * * *" para mantener las 00:07.
   schedule:
-    - cron: "30 1 * * *"
+    - cron: "7 3 * * *"
 
   # Botón "Run workflow" para correrlo a mano desde la pestaña Actions
   workflow_dispatch:

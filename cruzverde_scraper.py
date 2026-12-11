@@ -380,7 +380,11 @@ def extraer_concentracion(product_name):
     )
     if not coincidencias:
         return "Not Specified"
-    valores = [f"{num.replace(',', '.')} {re.sub(r'\s+', '', unidad)}" for num, unidad in coincidencias]
+    valores = []
+    for num, unidad in coincidencias:
+        numero = num.replace(",", ".")
+        unidad_limpia = re.sub(r"\s+", "", unidad)
+        valores.append(numero + " " + unidad_limpia)
     return " + ".join(dict.fromkeys(valores))
 
 
